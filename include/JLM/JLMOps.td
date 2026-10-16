@@ -191,6 +191,43 @@ def JLM_Memcpy: JLM_Op<"memcpy", [AttrSizedOperandSegments, AttrSizedResultSegme
     let hasVerifier = 1;
 }
 
+def JLM_MemSet: JLM_Op<"memset", [AttrSizedOperandSegments, AttrSizedResultSegments]> {
+    let summary = "Fill memory with a given value";
+    let description = [{
+        Fill memory with a given value. Same parameters as LLVM memset, but also takes and
+        produces memory state values for use with RVSDG.
+
+        The `isVolatile` attribute is a flag indicating whether the fill is volatile. A
+        volatile fill additionally threads an I/O state: it takes an input I/O state
+        (`inputIoState`) and produces an output I/O state (`outputIoState`), modelling the
+        externally-visible side effect. A non-volatile fill carries neither I/O state. The
+        remaining operands/results are the memory states.
+
+        LLVM models the fill itself, `call void @llvm.memset.p0.i64(ptr, i8, i64, i1)`, as
+        returning void, so the destination pointer is not a result of this operation. The
+        value written is an `i8` and the length is an `i32` or an `i64`, matching LLVM.
+
+        The verifier checks that `isVolatile` agrees with the presence of `inputIoState` and
+        `outputIoState`.
+    }];
+
+    let arguments = (ins
+        LLVMPointerType:$dst,
+        I8:$value,
+        AnySignlessInteger:$len,
+        BoolAttr:$isVolatile,
+        Optional<RVSDG_IOState>:$inputIoState,
+        Variadic<RVSDG_MemState>:$inputMemStates
+    );
+
+    let results = (outs
+        Optional<RVSDG_IOState>:$outputIoState,
+        Variadic<RVSDG_MemState>:$outputMemStates
+    );
+
+    let hasVerifier = 1;
+}
+
 def JLM_CreateVarArgList: JLM_Op<"createVarargs"> {
     let summary = "Create a list of variadic arguments";
     let description = [{
