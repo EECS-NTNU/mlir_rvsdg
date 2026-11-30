@@ -106,7 +106,10 @@ def JLM_Call: JLM_Op<"call"> {
         FunctionType:$callee,
         Variadic<AnyType>:$args,
         RVSDG_IOState:$inputIoState,
-        RVSDG_MemState:$inputMemState
+        RVSDG_MemState:$inputMemState,
+        OptionalAttr<StrAttr>:$cconv,
+        OptionalAttr<DictArrayAttr>:$arg_attrs,
+        OptionalAttr<DictArrayAttr>:$res_attrs
     );
 
     let results = (outs
