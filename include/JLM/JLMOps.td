@@ -100,10 +100,6 @@ def JLM_Call: JLM_Op<"call"> {
     let summary = "Call a function";
     let description = [{
         Call a function.
-
-        A call carries the same attribute surface as a lambda, but its dictionaries are indexed
-        the way LLVM numbers call arguments -- a lambda indexes by region argument, with the
-        context values taking slots in between.
     }];
 
     let arguments = (ins
