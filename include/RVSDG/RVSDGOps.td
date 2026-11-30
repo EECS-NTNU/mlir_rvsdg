@@ -146,7 +146,7 @@ def RVSDG_LambdaNode: RVSDG_StructuralNode<"lambdaNode", [DeclareOpInterfaceMeth
         The region of this node is the body of the function. Region arguments are function parameters
         followed by context values. Region results are the return values of the function.
 
-        A lambda carries the attribute surface of a function declaration: `sym_name`, `linkage`,
+        A lambda carries the attributes of a function declaration: `sym_name`, `linkage`,
         `cconv` (in the LLVM vocabulary, e.g. "c" or "fast"), and the per-argument and per-result
         dictionaries `arg_attrs` and `res_attrs`. `arg_attrs` is indexed by region argument --
         parameters first, then context values, which carry nothing. Absence means the default, not
