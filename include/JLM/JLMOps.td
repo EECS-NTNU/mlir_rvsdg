@@ -232,7 +232,8 @@ def JLM_ConstantDataArray: JLM_Op<"constantDataArray"> {
     }];
 
     let arguments = (ins
-        Variadic<AnyType>:$input
+        Variadic<AnyType>:$input,
+        DenseI8ArrayAttr:$data
     );
 
     let results = (outs
