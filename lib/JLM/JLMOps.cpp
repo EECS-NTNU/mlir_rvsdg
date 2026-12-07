@@ -93,28 +93,10 @@ LogicalResult jlm::Alloca::verify() {
  * ConstantDataArray
  */
 LogicalResult jlm::ConstantDataArray::verify() {
-  // The operands are the array's elements, all scalars of one type: they must agree with each
-  // other and with the element type of the result array, and there must be one per element.
-  // That the result is an array type at all is checked by the operation's ODS constraint.
-  auto operandTypes = this->getOperands().getTypes();
-  if (operandTypes.empty())
+  // The result type describes the element interpretation, while the data property owns the raw
+  // bytes. That the result is an array type at all is checked by the operation's ODS constraint.
+  if (this->getData().empty())
     return emitOpError("a constant data array needs at least one element.");
-
-  for (auto operandType : operandTypes) {
-    if (operandType != operandTypes.front()) {
-      return emitOpError("All operands must have the same type.");
-    }
-  }
-
-  auto arrayType = llvm::dyn_cast<LLVM::LLVMArrayType>(this->getOutput().getType());
-
-  if (operandTypes.front() != arrayType.getElementType())
-    return emitOpError(
-        "the operand type must match the element type of the result array.");
-
-  if (this->getNumOperands() != arrayType.getNumElements())
-    return emitOpError(
-        "the number of operands must match the element count of the result array.");
 
   return LogicalResult::success();
 }
