@@ -115,6 +115,59 @@ GammaResult::verify()
 LogicalResult
 LambdaNode::verify()
 {
+  // The reference is printed either as a lambdaRef or as a plain function type.
+  llvm::ArrayRef<mlir::Type> parameterTypes, returnTypes;
+  if (auto lambdaRefType = dyn_cast<LambdaRefType>(this->getResult().getType()))
+  {
+    parameterTypes = lambdaRefType.getParameterTypes();
+    returnTypes = lambdaRefType.getReturnTypes();
+  }
+  else if (auto functionType = dyn_cast<FunctionType>(this->getResult().getType()))
+  {
+    parameterTypes = functionType.getInputs();
+    returnTypes = functionType.getResults();
+  }
+  else
+  {
+    return emitOpError("has invalid result type. Expected a lambdaRef or a function type");
+  }
+  auto & body = this->getBody();
+
+  if (body.getNumArguments() != parameterTypes.size() + this->getContextValues().size())
+  {
+    return emitOpError("has a region with the wrong number of arguments. Expected ")
+        << parameterTypes.size() + this->getContextValues().size() << ", got "
+        << body.getNumArguments();
+  }
+
+  // arg_attrs is indexed by region argument: parameters first, then context values, which
+  // carry nothing.
+  if (auto argAttrs = this->getArgAttrsAttr())
+  {
+    if (argAttrs.size() != static_cast<long>(body.getNumArguments()))
+    {
+      return emitOpError("has ") << argAttrs.size() << " arg_attrs entries, but its region has "
+                                 << body.getNumArguments() << " arguments";
+    }
+    for (size_t i = parameterTypes.size(); i < argAttrs.size(); ++i)
+    {
+      if (!cast<DictionaryAttr>(argAttrs[i]).empty())
+      {
+        return emitOpError("has attributes on context value #") << i - parameterTypes.size()
+                                                                << ", which can carry none";
+      }
+    }
+  }
+
+  if (auto resAttrs = this->getResAttrsAttr())
+  {
+    if (resAttrs.size() != static_cast<long>(returnTypes.size()))
+    {
+      return emitOpError("has ") << resAttrs.size() << " res_attrs entries, but its signature has "
+                                 << returnTypes.size() << " results";
+    }
+  }
+
   return LogicalResult::success();
 }
 
