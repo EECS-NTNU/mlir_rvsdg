@@ -179,6 +179,38 @@ LogicalResult jlm::Memcpy::verify() {
 }
 
 /**
+ * MemSet
+ */
+LogicalResult jlm::MemSet::verify() {
+  // The value to write is a single byte and the length is the byte count, both of which
+  // LLVM models as i8 and as i32 or i64 respectively.
+  if (!llvm::isa<IntegerType>(this->getValue().getType())
+      || this->getValue().getType().getIntOrFloatBitWidth() != 8)
+    return emitOpError("value operand must be an 8-bit integer.");
+  auto lengthType = llvm::dyn_cast<IntegerType>(this->getLen().getType());
+  if (!lengthType || (lengthType.getWidth() != 32 && lengthType.getWidth() != 64))
+    return emitOpError("length operand must be a 32-bit or 64-bit integer.");
+
+  // isVolatile must agree with the presence of the threaded I/O state operands.
+  auto inputIoState = this->getInputIoState();
+  auto outputIoState = this->getOutputIoState();
+
+  if (getIsVolatile())
+  {
+    if (!inputIoState || !outputIoState)
+      return emitOpError(
+          "volatile memset requires an input and an output I/O state (inputIoState/outputIoState)");
+  }
+  else if (inputIoState || outputIoState)
+  {
+    return emitOpError(
+        "non-volatile memset must not have an input or output I/O state (inputIoState/outputIoState)");
+  }
+
+  return LogicalResult::success();
+}
+
+/**
  * Auto generated sources
  */
 #define GET_OP_CLASSES
