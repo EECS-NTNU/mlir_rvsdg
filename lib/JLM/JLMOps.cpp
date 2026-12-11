@@ -102,6 +102,32 @@ LogicalResult jlm::ConstantDataArray::verify() {
 }
 
 /**
+ * ConstantDataVector
+ */
+LogicalResult jlm::ConstantDataVector::verify() {
+  auto operands = this->getOperands().getTypes();
+  auto resultType = this->getOutput().getType();
+  if (!LLVM::isCompatibleVectorType(resultType))
+    return emitOpError("result must be an LLVM vector type.");
+
+  if (operands.empty())
+    return emitOpError("a constant vector needs at least one element.");
+
+  auto firstType = operands.front();
+  for (auto operand : operands)
+  {
+    if (operand != firstType)
+      return emitOpError("all operands must have the same type.");
+  }
+
+  if (firstType != LLVM::getVectorElementType(resultType))
+    return emitOpError(
+        "the operand type must match the element type of the result vector.");
+
+  return LogicalResult::success();
+}
+
+/**
  * ConstantArray
  */
 LogicalResult jlm::ConstantArray::verify() {
