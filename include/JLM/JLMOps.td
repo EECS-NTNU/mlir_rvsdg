@@ -280,6 +280,26 @@ def JLM_ConstantDataArray: JLM_Op<"constantDataArray"> {
     let hasVerifier = 1;
 }
 
+def JLM_ConstantDataVector: JLM_Op<"constantDataVector"> {
+    let summary = "Constant data vector operation";
+    let description = [{
+        Vector value built from its element values, which are the operands. Same parameters as
+        `constantDataArray`, applied to the vector type LLVM uses for a `ConstantDataVector`.
+
+        All operands share a type, and that type is the element type of the result.
+    }];
+
+    let arguments = (ins
+        Variadic<AnyType>:$input
+    );
+
+    let results = (outs
+        LLVM_AnyVector:$output
+    );
+
+    let hasVerifier = 1;
+}
+
 def JLM_ConstantArray: JLM_Op<"constantArray"> {
     let summary = "Constant array operation";
     let description = [{
